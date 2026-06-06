@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuestionario OSI - Práctica Avanzada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            background: linear-gradient(145deg, #f5f7fa 0%, #e9edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            margin: 0;
+        }
+
+        .quiz-wrapper {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(6px);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.25);
+            padding: 2.2rem 2rem 1.8rem;
+            transition: all 0.2s;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 4px solid #2a7faa;
+            padding-bottom: 0.8rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1a4f7a, #c06b2b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header .sub {
+            color: #2a5f7a;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+        }
+
+        /* ===== BARRA DE PROGRESO VISUAL ===== */
+        .progress-area {
+            background: #e2e8f0;
+            border-radius: 3rem;
+            padding: 0.6rem 1.2rem;
+            margin-bottom: 1.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem 1.5rem;
+        }
+
+        .progress-bar-wrapper {
+            flex: 1;
+            min-width: 120px;
+            height: 14px;
+            background: #cbd5e1;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2a7faa, #4aa3cf);
+            border-radius: 30px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-text {
+            font-weight: 700;
+            color: #1a3f5a;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .question-counter {
+            background: #fcd9b8;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 700;
+            color: #5a3a1a;
+            font-size: 0.9rem;
+        }
+
+        /* ===== TARJETA DE PREGUNTA ===== */
+        .question-card {
+            background: #ffffff;
+            border-radius: 1.8rem;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 0.8rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            border-left: 7px solid #2a7faa;
+            border-right: 1px solid #e0e8f0;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1a2a4a;
+            line-height: 1.5;
+            margin-bottom: 1.2rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 1.2rem;
+            background: #f8faff;
+            border: 2px solid #dce3ed;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+        }
+
+        .option:hover {
+            background: #ecf3ff;
+            border-color: #8ab3d1;
+        }
+
+        .option input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.3rem;
+            height: 1.3rem;
+            border: 2px solid #2a7faa;
+            border-radius: 50%;
+            cursor: pointer;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .option input[type="radio"]:checked {
+            background-color: #2a7faa;
+            border-color: #2a7faa;
+            box-shadow: inset 0 0 0 3px white;
+        }
+
+        .option label {
+            flex: 1;
+            font-size: 0.98rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #1f2a4a;
+            font-weight: 500;
+        }
+
+        /* ===== FEEDBACK INMEDIATO ===== */
+        .feedback-box {
+            margin-top: 1rem;
+            padding: 0.9rem 1.2rem;
+            border-radius: 1.2rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background: #e2f7e6;
+            border-left: 6px solid #2a8a4a;
+            color: #1a4a2a;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background: #fde8e8;
+            border-left: 6px solid #cc3333;
+            color: #5a1a1a;
+        }
+
+        .feedback-box .fb-title {
+            font-weight: 800;
+            margin-right: 0.5rem;
+        }
+
+        .feedback-box .fb-explain {
+            margin-top: 0.3rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        /* ===== NAVEGACIÓN ===== */
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary { background: #2a7faa; color: white; }
+        .btn-primary:hover { background: #1f6a8f; }
+
+        .btn-secondary { background: #e67e22; color: white; }
+        .btn-secondary:hover { background: #d46a10; }
+
+        .btn-success { background: #3a9a5a; color: white; }
+        .btn-success:hover { background: #2f824a; }
+
+        .btn-outline { background: transparent; border: 2px solid #2a7faa; color: #2a7faa; }
+        .btn-outline:hover { background: #2a7faa; color: white; }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== RESULTADOS FINALES ===== */
+        #finalResults {
+            display: none;
+            margin-top: 1.5rem;
+            background: #f0f7ff;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            border: 2px solid #2a7faa;
+        }
+
+        #finalResults h2 {
+            color: #1a4f7a;
+            text-align: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .result-summary {
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 700;
+            color: #1a3f5a;
+            margin-bottom: 1.2rem;
+        }
+
+        .result-detail {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 1rem;
+            padding: 0.5rem;
+        }
+
+        .result-item {
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid #e0e8f0;
+            display: flex;
+            gap: 0.6rem;
+            align-items: baseline;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item .r-icon { min-width: 28px; font-weight: 700; }
+        .result-item .r-icon.correct { color: #2a8a4a; }
+        .result-item .r-icon.incorrect { color: #cc3333; }
+
+        .result-item .r-text { font-size: 0.9rem; color: #1a2a4a; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8a9aaa;
+            margin-top: 1.2rem;
+            border-top: 1px solid #e0e8f0;
+            padding-top: 0.8rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 700px) {
+            .quiz-wrapper { padding: 1.2rem; }
+            .header h1 { font-size: 1.7rem; }
+            .question-text { font-size: 1rem; }
+            .option label { font-size: 0.9rem; }
+            .btn { padding: 0.5rem 1.2rem; font-size: 0.85rem; }
+            .progress-area { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+            .progress-bar-wrapper { min-width: 80px; }
+        }
+
+        @media (max-width: 450px) {
+            .quiz-wrapper { padding: 0.8rem; border-radius: 1.5rem; }
+            .question-card { padding: 1rem; }
+            .option { padding: 0.5rem 0.8rem; gap: 0.5rem; }
+            .option label { font-size: 0.82rem; }
+            .nav-buttons { flex-direction: column; align-items: stretch; }
+            .nav-buttons .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+    <div class="header">
+        <h1>🧠 Modelo OSI · Práctica Técnica</h1>
+        <div class="sub">20 preguntas · retroalimentación inmediata · orden aleatorio</div>
+    </div>
+
+    <!-- ===== BARRA DE PROGRESO ===== -->
+    <div class="progress-area">
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0 / 20</span>
+        <span class="question-counter" id="questionCounter">Pregunta 1 / 20</span>
+    </div>
+
+    <!-- ===== CONTENEDOR DE PREGUNTA ===== -->
+    <div id="questionContainer"></div>
+
+    <!-- ===== BOTONES DE NAVEGACIÓN ===== -->
+    <div class="nav-buttons">
+        <button id="prevBtn" class="btn btn-secondary" disabled>◀ Anterior</button>
+        <button id="nextBtn" class="btn btn-primary">Siguiente ▶</button>
+        <button id="finishBtn" class="btn btn-success" style="display:none;">📊 Ver resultados</button>
+    </div>
+
+    <!-- ===== RESULTADOS FINALES ===== -->
+    <div id="finalResults"></div>
+
+    <footer>📌 Selecciona una opción para recibir retroalimentación inmediata.</footer>
+</div>
+
+<script>
+    // ========================================================================
+    //  BANCO DE PREGUNTAS (20 preguntas con justificaciones)
+    // ========================================================================
+    const BANK = [
+        {
+            text: "Durante una transmisión de video por streaming, se detectan retrasos pero los datos no se retransmiten para priorizar la fluidez. ¿Qué unidad de datos se está procesando en la capa responsable de esta decisión?",
+            options: [
+                "Segmentos con una conexión de tipo verificada.",
+                "Datagramas sin una conexión de tipo verificada.",
+                "Paquetes con una ruta de tipo global optimizada.",
+                "Tramas con una dirección de tipo física validada.",
+                "Bits con una señal de tipo eléctrica codificada."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta porque el streaming utiliza UDP en la Capa de Transporte (Capa 4), cuya PDU para conexiones rápidas sin verificación son los datagramas. Los distractores fallan al referenciar PDUs de otras capas o características de TCP (segmentos verificados) que no aplican al escenario de fluidez sobre integridad."
+        },
+        {
+            text: "Un ingeniero detecta que dos aplicaciones no pueden comunicarse porque una utiliza codificación EBCDIC y la otra ASCII. ¿En qué nivel debe actuar el protocolo de traducción?",
+            options: [
+                "Capa de Aplicación para ofrecer servicios de red.",
+                "Capa de Sesión para gestionar el diálogo abierto.",
+                "Capa de Red para determinar la mejor ruta lógica.",
+                "Capa de Presentación para manejar la sintaxis dada.",
+                "Capa de Transporte para asegurar la entrega fiable."
+            ],
+            correct: 3,
+            explanation: "La opción D es correcta ya que la Capa de Presentación (Capa 6) actúa como el 'traductor universal' ocupándose de la sintaxis y semántica (como ASCII). Las otras opciones describen funciones de capas que no se encargan de la representación o traducción de formatos de datos."
+        },
+        {
+            text: "Si un administrador de red necesita mitigar un ataque basado en la suplantación de direcciones físicas en un switch, ¿en qué capa debe implementar la seguridad?",
+            options: [
+                "Capa Física para controlar el medio de radio.",
+                "Capa de Red para gestionar el acceso de nodos.",
+                "Capa de Enlace para controlar el acceso local.",
+                "Capa de Sesión para sincronizar el diálogo web.",
+                "Capa de Transporte para segmentar el flujo real."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta porque la Capa de Enlace de Datos (Capa 2) gestiona el acceso físico local y las direcciones MAC. Los distractores mencionan capas que operan con direccionamiento lógico (Red) o que no tienen visibilidad de las direcciones físicas del hardware local."
+        },
+        {
+            text: "Una interrupción momentánea de la fibra óptica provoca la pérdida de sincronía en una transferencia de archivos pesada. ¿Qué capa gestiona la recuperación rápida?",
+            options: [
+                "Capa de Transporte para reordenar los segmentos.",
+                "Capa de Sesión para gestionar la sincronización.",
+                "Capa de Presentación para cifrar los datos nuevos.",
+                "Capa de Aplicación para iniciar el software final.",
+                "Capa de Red para cambiar la ruta de los paquetes."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta; la Capa de Sesión (Capa 5) es la encargada de la recuperación rápida de errores si la conexión se interrumpe, gestionando la sincronización del diálogo. Aunque Transporte asegura la entrega, Sesión es la que mantiene la estructura del diálogo a largo plazo entre aplicaciones."
+        },
+        {
+            text: "Al diagnosticar una falla, se observa que el host puede enviar datos pero el enrutador no encuentra un camino hacia el destino global. ¿Qué PDU está fallando?",
+            options: [
+                "Las Tramas al intentar acceder al medio físico.",
+                "Los Bits al intentar fluir por el cable de red.",
+                "Los Datos al intentar ser cifrados por el host.",
+                "Los Segmentos al intentar verificar la conexión.",
+                "Los Paquetes al intentar determinar la ruta lógica."
+            ],
+            correct: 4,
+            explanation: "La opción E es correcta. La determinación de la mejor ruta y el enrutamiento lógico global ocurren en la Capa de Red (Capa 3), cuya PDU es el paquete. Los otros distractores corresponden a PDUs de capas que no tienen la función de enrutamiento global."
+        },
+        {
+            text: "Un desarrollador nota que su aplicación web no puede resolver nombres de dominio a IPs. ¿A qué capa pertenece el protocolo que está fallando?",
+            options: [
+                "Capa de Presentación para traducir los formatos.",
+                "Capa de Aplicación para proveer servicios de red.",
+                "Capa de Sesión para establecer el diálogo inicial.",
+                "Capa de Red para asignar las direcciones lógicas.",
+                "Capa de Transporte para controlar el flujo de red."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta. El protocolo DNS (Traducción de nombres a IPs) es un ejemplo real de la Capa de Aplicación (Capa 7), que proporciona servicios de red directamente al software. Los distractores asocian erróneamente funciones de otras capas con la resolución de nombres."
+        },
+        {
+            text: "Si se requiere implementar un cifrado de extremo a extremo para proteger la confidencialidad de una base de datos, ¿dónde se ubica esta función?",
+            options: [
+                "Capa de Sesión para mantener el túnel abierto.",
+                "Capa de Aplicación para interactuar con el usuario.",
+                "Capa de Presentación para realizar el cifrado seguro.",
+                "Capa de Transporte para verificar la entrega final.",
+                "Capa de Red para asegurar el tránsito de paquetes."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. La Capa de Presentación (Capa 6) se encarga específicamente del cifrado y descifrado por seguridad (ej. SSL/TLS). Aunque las aplicaciones lo usan, la función técnica de 'asegurar que los datos sean comprensibles' o cifrados es de la capa 6."
+        },
+        {
+            text: "En un entorno industrial con alta interferencia electromagnética, los datos se corrompen antes de llegar al NIC. ¿Qué capa es la primera en verse afectada?",
+            options: [
+                "Capa de Enlace para controlar los errores locales.",
+                "Capa de Red para definir el enrutamiento global.",
+                "Capa Física para transmitir señales eléctricas.",
+                "Capa de Sesión para iniciar la comunicación real.",
+                "Capa de Transporte para segmentar la información."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. La Capa Física (Capa 1) se encarga de la transmisión eléctrica, óptica o de radio a través de medios físicos. La interferencia afecta directamente la señal física antes de que cualquier lógica de capa superior pueda procesarla."
+        },
+        {
+            text: "¿Qué sucede técnicamente cuando un protocolo de la Capa de Transporte realiza la 'segmentación de datos' antes de enviarlos a la red?",
+            options: [
+                "Divide la información en tramas para el switch.",
+                "Divide la información en paquetes para el router.",
+                "Divide la información en bits para el medio físico.",
+                "Divide la información en fragmentos para el diálogo.",
+                "Divide la información en unidades para el transporte."
+            ],
+            correct: 4,
+            explanation: "La opción E es correcta. La función principal de la Capa 4 es la segmentación de datos para asegurar la entrega organizada. Las opciones A, B y C utilizan términos (tramas, paquetes, bits) que pertenecen a otras capas inferiores, mientras que D menciona 'diálogo', que es propio de la Capa 5."
+        },
+        {
+            text: "Un usuario no puede acceder a una carpeta compartida mediante el protocolo SMB. ¿Qué capa es responsable de gestionar este servicio de intercambio?",
+            options: [
+                "Capa de Aplicación para traducir los caracteres.",
+                "Capa de Red para encontrar la dirección lógica.",
+                "Capa de Sesión para controlar el diálogo estructurado.",
+                "Capa de Transporte para asegurar la conexión fija.",
+                "Capa de Enlace para gestionar el acceso del switch."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. SMB (Server Message Block) es un ejemplo real de la Capa de Sesión (Capa 5), la cual controla el diálogo y gestiona sesiones de comunicación entre equipos. Los distractores confunden SMB con funciones de traducción o direccionamiento."
+        },
+        {
+            text: "Al realizar una captura de tráfico, se observa que los datos están comprimidos para ahorrar ancho de banda. ¿Qué capa ejecutó este proceso?",
+            options: [
+                "Capa de Aplicación para servir al software final.",
+                "Capa de Transporte para controlar el flujo de datos.",
+                "Capa de Presentación para realizar la compresión.",
+                "Capa de Sesión para sincronizar la transferencia.",
+                "Capa de Red para optimizar el tamaño de paquetes."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. La Capa de Presentación (Capa 6) tiene como función principal la compresión de datos para asegurar que sean comprensibles y eficientes. Las demás capas no tienen la responsabilidad de alterar el formato o tamaño del contenido de los datos para eficiencia de representación."
+        },
+        {
+            text: "En una red local (LAN), un switch utiliza una tabla para enviar datos directamente a una PC específica. ¿Qué información utiliza principalmente?",
+            options: [
+                "Direcciones IP para el enrutamiento de paquetes.",
+                "Direcciones MAC para el acceso físico al nodo.",
+                "Puertos TCP para la segmentación de la entrega.",
+                "Nombres DNS para la traducción de los servicios.",
+                "Formatos JPEG para la presentación de la imagen."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta. Los switches operan en la Capa de Enlace de Datos (Capa 2), gestionando el acceso físico local mediante direcciones MAC. El resto de las opciones corresponden a capas superiores (Red, Transporte, Aplicación, Presentación)."
+        },
+        {
+            text: "Un sistema de telemedicina requiere que los datos lleguen sin errores y en el orden exacto en que se enviaron. ¿Qué protocolo debe elegirse?",
+            options: [
+                "Protocolo UDP para una conexión de tipo rápida.",
+                "Protocolo TCP para una conexión de tipo confiable.",
+                "Protocolo IP para una conexión de tipo global.",
+                "Protocolo SSL para una conexión de tipo cifrada.",
+                "Protocolo HTTP para una conexión de tipo web."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta. El protocolo TCP (Capa 4) asegura la entrega confiable, ordenada y sin errores entre aplicaciones. UDP es rápido pero no verifica, e IP o HTTP no gestionan la fiabilidad de la entrega de extremo a extremo de la misma forma."
+        },
+        {
+            text: "Durante una auditoría, se encuentra que los mensajes de correo (SMTP) no salen del servidor. ¿En qué nivel del modelo OSI reside este protocolo?",
+            options: [
+                "Capa de Sesión para gestionar el diálogo de mail.",
+                "Capa de Red para enrutar el mensaje por la fibra.",
+                "Capa de Presentación para traducir el texto plano.",
+                "Capa de Aplicación para proveer el servicio de email.",
+                "Capa de Transporte para segmentar el cuerpo del mail."
+            ],
+            correct: 3,
+            explanation: "La opción D es correcta. SMTP es un ejemplo real de la Capa de Aplicación (Capa 7), que actúa como la ventana para que el software acceda a la red. Los distractores asocian erróneamente el correo con la gestión de sesiones o traducción de formatos."
+        },
+        {
+            text: "¿Qué componente físico es responsable de convertir los bits en señales de radio para una red inalámbrica?",
+            options: [
+                "Un Switch de capa 2 para gestionar las tramas.",
+                "Un Router de capa 3 para gestionar los paquetes.",
+                "Un Adaptador Wi-Fi para gestionar el medio físico.",
+                "Un Servidor de capa 7 para gestionar los servicios.",
+                "Un Gateway de capa 5 para gestionar los diálogos."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. El Wi-Fi es un ejemplo de la Capa Física (Capa 1), encargada de la transmisión a través de medios físicos (radio en este caso). Los otros componentes operan en niveles superiores donde los datos ya han sido procesados como tramas o paquetes."
+        },
+        {
+            text: "Si una conexión de red cae y la aplicación retoma la descarga exactamente donde se quedó, ¿qué función se ha ejecutado exitosamente?",
+            options: [
+                "El control de flujo realizado por la Capa 4.",
+                "El cifrado de datos realizado por la Capa 6.",
+                "El diálogo de red realizado por la Capa 7.",
+                "La sincronización realizada por la Capa 5.",
+                "El enrutamiento realizado por la Capa 3."
+            ],
+            correct: 3,
+            explanation: "La opción D es correcta. La Capa de Sesión (Capa 5) gestiona la sincronización y la recuperación rápida de errores si la conexión se interrumpe. Aunque la Capa 4 asegura la entrega, la capacidad de 'gestionar el diálogo' y saber qué parte se transmitió en qué momento es de la Capa 5."
+        },
+        {
+            text: "Un técnico utiliza un cable RJ45 defectuoso que causa pérdida de señal intermitente. ¿Qué unidad de datos se ve afectada directamente en el medio?",
+            options: [
+                "Tramas que pierden el acceso físico al switch.",
+                "Paquetes que pierden la ruta lógica al destino.",
+                "Bits que pierden la transmisión por el cable.",
+                "Segmentos que pierden la conexión verificada.",
+                "Datos que pierden la sintaxis de la aplicación."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. Los cables RJ45 pertenecen a la Capa Física (Capa 1), cuya PDU son los Bits. Cualquier daño físico afecta la transmisión de bits antes de que puedan ser agrupados en tramas por la capa superior."
+        },
+        {
+            text: "¿Por qué se afirma que la Capa de Aplicación no es la aplicación de software en sí misma (como un navegador)?",
+            options: [
+                "Porque solo traduce los formatos de los archivos.",
+                "Porque solo gestiona los diálogos entre los equipos.",
+                "Porque solo ofrece el protocolo que el software usa.",
+                "Porque solo segmenta los datos para el transporte.",
+                "Porque solo encamina los paquetes por la red local."
+            ],
+            correct: 2,
+            explanation: "La opción C es correcta. La Capa de Aplicación (Capa 7) es la ventana a través de la cual el software accede a la red; es el protocolo que utiliza (ej. HTTP), no la aplicación de usuario. Los distractores mencionan funciones de otras capas (Presentación, Sesión, Transporte, Red)."
+        },
+        {
+            text: "Al configurar un firewall que filtra por números de puerto para bloquear la navegación web (puerto 80), ¿en qué capa se trabaja?",
+            options: [
+                "Capa de Red para bloquear el acceso de la IP.",
+                "Capa de Transporte para bloquear el flujo de datos.",
+                "Capa de Enlace para bloquear el acceso de la MAC.",
+                "Capa Física para bloquear la señal de los cables.",
+                "Capa de Sesión para bloquear el inicio del diálogo."
+            ],
+            correct: 1,
+            explanation: "La opción B es correcta. El control de flujo y la gestión de conexiones de extremo a extremo (donde residen los puertos TCP/UDP como parte de los segmentos) ocurre en la Capa de Transporte (Capa 4). La Capa de Red se enfoca en IPs, no en puertos de aplicación."
+        },
+        {
+            text: "Un archivo JPEG se visualiza correctamente en un PC pero no en otro debido a la falta de un códec. ¿Qué capa falló en asegurar la compatibilidad?",
+            options: [
+                "Capa de Sesión para mantener el flujo de datos.",
+                "Capa de Red para enviar los paquetes del archivo.",
+                "Capa de Aplicación para iniciar la descarga web.",
+                "Capa de Transporte para verificar los segmentos.",
+                "Capa de Presentación para traducir los formatos."
+            ],
+            correct: 4,
+            explanation: "La opción E es correcta. La Capa de Presentación (Capa 6) asegura que los datos sean comprensibles, realizando la traducción de formatos de archivos como JPEG. Si el formato no se puede interpretar o traducir para el usuario, es una falla en esta capa."
+        }
+    ];
+
+    // ========================================================================
+    //  ESTADO
+    // ========================================================================
+    let questions = [];          // copia barajada
+    let userAnswers = [];       // índices seleccionados (null = no respondida)
+    let currentIndex = 0;
+    let finished = false;
+    let totalQuestions = 20;
+
+    // DOM
+    const container = document.getElementById('questionContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const questionCounter = document.getElementById('questionCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const finishBtn = document.getElementById('finishBtn');
+    const finalResults = document.getElementById('finalResults');
+
+    // ========================================================================
+    //  FUNCIONES DE SEGURIDAD (bloqueos)
+    // ========================================================================
+
+    // Teclas de inspección
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'F12' ||
+            (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) ||
+            (e.ctrlKey && (e.key === 'U' || e.key === 'u')) ||
+            (e.ctrlKey && (e.key === 'S' || e.key === 's')) ||
+            (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) ||
+            (e.ctrlKey && (e.key === 'C' || e.key === 'c')) ||
+            (e.ctrlKey && (e.key === 'V' || e.key === 'v')) ||
+            (e.ctrlKey && (e.key === 'X' || e.key === 'x')) ||
+            (e.ctrlKey && (e.key === 'A' || e.key === 'a'))) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('copy', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('paste', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('cut', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('selectstart', function(e) { e.preventDefault(); return false; });
+
+    // Prevenir pull-to-refresh en móviles
+    document.addEventListener('touchmove', function(e) {
+        if (e.target.closest('.quiz-wrapper')) return;
+        e.preventDefault();
+    }, { passive: false });
+
+    // ========================================================================
+    //  UTILIDADES
+    // ========================================================================
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Mezcla preguntas y opciones, y reasigna índice correcto
+    function prepareQuestions() {
+        // Mezclar banco completo
+        const shuffledBank = shuffleArray([...BANK]);
+        // Para cada pregunta, mezclar opciones
+        const prepared = shuffledBank.map(q => {
+            const opts = q.options.slice();
+            const correctText = opts[q.correct];
+            const shuffledOpts = shuffleArray(opts);
+            const newCorrect = shuffledOpts.indexOf(correctText);
+            return {
+                text: q.text,
+                options: shuffledOpts,
+                correct: newCorrect,
+                explanation: q.explanation
+            };
+        });
+        return prepared;
+    }
+
+    // ========================================================================
+    //  RENDERIZADO
+    // ========================================================================
+
+    function renderQuestion(index) {
+        if (!questions.length) return;
+        const q = questions[index];
+        const selected = userAnswers[index];
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const letter = letters[idx] || '?';
+            const checked = (selected === idx);
+            optionsHtml += `
+                <div class="option" data-optindex="${idx}">
+                    <input type="radio" name="question" value="${idx}" id="opt_${idx}" ${checked ? 'checked' : ''}>
+                    <label for="opt_${idx}"><strong>${letter})</strong> ${opt}</label>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (selected !== null) {
+            const isCorrect = (selected === q.correct);
+            const correctLetter = letters[q.correct];
+            const correctText = q.options[q.correct];
+            const fbClass = isCorrect ? 'correct' : 'incorrect';
+            const fbTitle = isCorrect ? '✅ Correcto' : '❌ Incorrecto';
+            feedbackHtml = `
+                <div class="feedback-box ${fbClass}">
+                    <span class="fb-title">${fbTitle}</span>
+                    <span>La respuesta correcta es <strong>${correctLetter}) ${correctText}</strong>.</span>
+                    <div class="fb-explain">${q.explanation}</div>
+                </div>
+            `;
+        } else {
+            feedbackHtml = `
+                <div class="feedback-box" style="display:block; background:#f0f4fa; border-left-color:#8ab3d1; color:#1a3f5a;">
+                    ⚡ Selecciona una opción para recibir retroalimentación.
+                </div>
+            `;
+        }
+
+        const html = `
+            <div class="question-card">
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHtml}</div>
+                ${feedbackHtml}
+            </div>
+        `;
+        container.innerHTML = html;
+
+        // Event listeners para selección
+        const optionDivs = document.querySelectorAll('.option');
+        optionDivs.forEach(div => {
+            const radio = div.querySelector('input[type="radio"]');
+            const optIndex = parseInt(div.getAttribute('data-optindex'), 10);
+            if (radio) {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectOption(optIndex);
+                    }
+                });
+            }
+            div.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'INPUT') {
+                    const radioInside = this.querySelector('input');
+                    if (radioInside && !radioInside.checked) {
+                        radioInside.checked = true;
+                        selectOption(optIndex);
+                    }
+                }
+            });
+        });
+
+        // Actualizar contadores y barra
+        const answered = userAnswers.filter(a => a !== null).length;
+        const progress = Math.round((answered / totalQuestions) * 100);
+        progressFill.style.width = progress + '%';
+        progressText.textContent = `${answered} / ${totalQuestions}`;
+        questionCounter.textContent = `Pregunta ${index+1} / ${totalQuestions}`;
+
+        // Botones
+        prevBtn.disabled = (index === 0);
+        if (index === totalQuestions - 1) {
+            nextBtn.style.display = 'none';
+            finishBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            finishBtn.style.display = 'none';
+        }
+
+        // Si todas respondidas, mostrar botón finalizar (ya se muestra finishBtn en última)
+        if (answered === totalQuestions && index === totalQuestions - 1) {
+            finishBtn.style.display = 'inline-flex';
+        }
+    }
+
+    function selectOption(index) {
+        if (finished) return;
+        userAnswers[currentIndex] = index;
+        renderQuestion(currentIndex);
+    }
+
+    // ========================================================================
+    //  NAVEGACIÓN
+    // ========================================================================
+
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function goNext() {
+        if (currentIndex < totalQuestions - 1) {
+            currentIndex++;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function finishQuiz() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        if (answered < totalQuestions) {
+            if (!confirm(`⚠️ Aún faltan ${totalQuestions - answered} pregunta(s) por responder. ¿Finalizar de todas formas?`)) {
+                return;
+            }
+        }
+        finished = true;
+        // Mostrar resultados finales
+        showFinalResults();
+        // Ocultar navegación
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        finishBtn.style.display = 'none';
+    }
+
+    // ========================================================================
+    //  RESULTADOS FINALES
+    // ========================================================================
+
+    function showFinalResults() {
+        let correctCount = 0;
+        let details = '';
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const userAns = userAnswers[i];
+            const isCorrect = (userAns === q.correct);
+            if (isCorrect) correctCount++;
+            const icon = isCorrect ? '✅' : '❌';
+            const userShow = (userAns !== null) ? letters[userAns] : '—';
+            const correctShow = letters[q.correct];
+            details += `
+                <div class="result-item">
+                    <span class="r-icon ${isCorrect ? 'correct' : 'incorrect'}">${icon}</span>
+                    <span class="r-text"><strong>Pregunta ${i+1}</strong> — Tu respuesta: ${userShow} | Correcta: ${correctShow}</span>
+                </div>
+            `;
+        }
+
+        const percent = Math.round((correctCount / totalQuestions) * 100);
+        finalResults.innerHTML = `
+            <h2>📊 Resultado Final</h2>
+            <div class="result-summary">🎯 Aciertos: ${correctCount} de ${totalQuestions} (${percent}%)</div>
+            <div class="result-detail">${details}</div>
+            <div style="text-align:center; margin-top:1rem;">
+                <button id="closeResultsBtn" class="btn btn-secondary">✖ Cerrar resumen</button>
+            </div>
+        `;
+        finalResults.style.display = 'block';
+        // Deshabilitar opciones
+        document.querySelectorAll('.option input[type="radio"]').forEach(r => r.disabled = true);
+        // Cerrar resumen
+        document.getElementById('closeResultsBtn').addEventListener('click', function() {
+            finalResults.style.display = 'none';
+        });
+    }
+
+    // ========================================================================
+    //  INICIALIZACIÓN
+    // ========================================================================
+
+    function initQuiz() {
+        questions = prepareQuestions();
+        userAnswers = new Array(totalQuestions).fill(null);
+        currentIndex = 0;
+        finished = false;
+        finalResults.style.display = 'none';
+        prevBtn.style.display = 'inline-flex';
+        nextBtn.style.display = 'inline-flex';
+        finishBtn.style.display = 'none';
+        prevBtn.disabled = true;
+        renderQuestion(0);
+    }
+
+    // Eventos
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+    finishBtn.addEventListener('click', finishQuiz);
+
+    // Arrancar
+    initQuiz();
+</script>
+
+</body>
+</html>
